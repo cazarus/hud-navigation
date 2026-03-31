@@ -1,0 +1,468 @@
+/* HUD.css — v3 — Halo Wars / Cyberpunk inspired peripheral AR layout */
+
+/* ── CSS variable defaults (overridden by JS theme switcher) ── */
+:root {
+  --primary:            #00ff41;
+  --dim:                #00cc33;
+  --accent:             #ff006e;
+  --panel-bg:           rgba(0,0,0,0.40);
+  --panel-border-color: rgba(0,255,65,0.30);
+  --glow-color:         rgba(0,255,65,0.55);
+  --glow-sm-color:      rgba(0,255,65,0.30);
+  --font:               'JetBrains Mono', 'Courier New', monospace;
+  --radius:             3px;
+}
+
+/* Convenience shorthands that reference the dynamic vars */
+.hud-root {
+  --panel-border: 1px solid var(--panel-border-color);
+  --glow:         0 0 10px var(--glow-color);
+  --glow-sm:      0 0 6px  var(--glow-sm-color);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body, #root {
+  width:100%; height:100%;
+  overflow:hidden;
+  background:transparent;
+}
+
+/* ── Root canvas ── */
+.hud-root {
+  position: fixed;
+  inset: 0;
+  font-family: var(--font);
+  user-select: none;
+  background: transparent;
+}
+
+/* ══════════════════════════════════════════
+   PANEL BASE  — thin border, frosted glass
+══════════════════════════════════════════ */
+.fixed-widget {
+  position: absolute;
+  background: var(--panel-bg);
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ── Top right: Time ── */
+.top-right {
+  top: 20px;
+  right: 24px;
+  text-align: right;
+}
+
+.time-value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: var(--glow);
+  white-space: nowrap;
+}
+
+/* ── Bottom left: Minimap ── */
+.bottom-left { bottom: 24px; left: 24px; padding: 8px; }
+
+.minimap-wrapper { width: 224px; }
+
+.minimap {
+  width: 208px;
+  height: 184px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--panel-border-color);
+}
+
+/* ── Bottom right: Speed ── */
+.bottom-right {
+  bottom: 24px;
+  right: 24px;
+  text-align: center;
+  min-width: 96px;
+}
+
+.speed-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.speed-value {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: var(--glow);
+  line-height: 1;
+}
+
+.speed-unit {
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+
+/* ── Battery ── */
+.battery-widget {
+  bottom: 172px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+.battery-shell {
+  width: 44px;
+  height: 13px;
+  border: 1.5px solid var(--primary);
+  border-radius: 2px;
+  position: relative;
+  overflow: visible;
+}
+
+.battery-fill {
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  border-radius: 1px;
+  transition: width 0.5s ease;
+}
+
+.battery-nub {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 7px;
+  border-radius: 0 2px 2px 0;
+}
+
+.battery-pct {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-shadow: var(--glow-sm);
+}
+
+/* ── Theme badge (top left) ── */
+.theme-badge {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font-family: var(--font);
+  font-size: 9px;
+  letter-spacing: 3px;
+  opacity: 0.6;
+  border: 1px solid var(--panel-border-color);
+  border-radius: var(--radius);
+  padding: 3px 8px;
+  background: var(--panel-bg);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════
+   COMPASS STRIP — top center
+══════════════════════════════════════════ */
+.compass-strip-wrapper {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 380px;
+  pointer-events: none;
+}
+
+.compass-strip-viewport {
+  width: 380px;
+  height: 46px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--panel-border-color);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+/* Edge fade */
+.compass-strip-viewport::before,
+.compass-strip-viewport::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 70px;
+  z-index: 2;
+  pointer-events: none;
+}
+.compass-strip-viewport::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.75), transparent);
+}
+.compass-strip-viewport::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0,0,0,0.75), transparent);
+}
+
+.compass-strip-inner {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding-bottom: 5px;
+  width: max-content;
+  position: absolute;
+  left: 50%;
+  will-change: transform;
+  transition: transform 0.07s linear;
+}
+
+.compass-tick-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.compass-tick-mark {
+  width: 1.5px;
+  border-radius: 1px;
+}
+.compass-tick-mark.minor { height: 8px;  opacity: 0.3; }
+.compass-tick-mark.semi  { height: 16px; opacity: 0.65; }
+.compass-tick-mark.major { height: 26px; opacity: 1; box-shadow: var(--glow-sm); }
+
+.compass-tick-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 2px;
+  text-shadow: var(--glow-sm);
+}
+
+.compass-center-marker {
+  font-size: 9px;
+  line-height: 1;
+  margin-top: -1px;
+  text-shadow: var(--glow-sm);
+}
+
+.compass-degree {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: var(--glow);
+  border: 1px solid var(--panel-border-color);
+  border-top: none;
+  padding: 3px 16px 6px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+/* ══════════════════════════════════════════
+   CROSSHAIR — dead center
+══════════════════════════════════════════ */
+.crosshair-center {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ── Crosshair picker panel ── */
+.crosshair-picker-anchor {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+}
+
+.crosshair-picker {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border-color);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  backdrop-filter: blur(8px);
+}
+
+.crosshair-picker-title {
+  font-family: var(--font);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.crosshair-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  gap: 6px;
+}
+
+.crosshair-option {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--panel-border-color);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  background: rgba(0,0,0,0.3);
+}
+
+.crosshair-option:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: var(--primary);
+}
+
+.crosshair-option.selected {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 8px var(--glow-color);
+}
+
+/* ══════════════════════════════════════════
+   DRAGGABLE WIDGETS
+══════════════════════════════════════════ */
+.draggable-widget { position: absolute; }
+
+.draggable-widget.edit-mode {
+  cursor: grab;
+  outline: 1px dashed var(--panel-border-color);
+  border-radius: var(--radius);
+}
+.draggable-widget.edit-mode:active { cursor: grabbing; }
+
+.drag-handle {
+  font-family: var(--font);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  background: rgba(0,0,0,0.85);
+  padding: 2px 6px;
+  border-radius: 2px 2px 0 0;
+  margin-bottom: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Nav instruction */
+.nav-instruction {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-shadow: var(--glow);
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  padding: 8px 18px;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+
+/* GPS coords */
+.coords-box {
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  backdrop-filter: blur(6px);
+}
+.coords-value {
+  font-size: 11px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  text-shadow: var(--glow-sm);
+}
+
+/* Bearing */
+.bearing-box {
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+.bearing-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: var(--glow);
+  line-height: 1;
+}
+.bearing-dir {
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  padding: 6px 14px;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-right: 4px;
+  animation: blink 2.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+.status-divider { opacity: 0.35; }
+
+/* ══════════════════════════════════════════
+   EDIT MODE BANNER
+══════════════════════════════════════════ */
+.edit-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.55);
+  border-bottom: 1px solid var(--accent);
+  font-family: var(--font);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 6px;
+  z-index: 9999;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Shared label ── */
+.widget-label {
+  font-size: 8px;
+  letter-spacing: 2.5px;
+  margin-bottom: 5px;
+  opacity: 0.65;
+}
+
+::-webkit-scrollbar { width:0; height:0; }
